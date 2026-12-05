@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../apputtil/widgets/apex_panel.dart';
 import '../../../apputtil/widgets/apex_title.dart';
+import '../../drivers/widgets/driver_photo_card.dart';
+import '../../drivers/widgets/driver_preview_data.dart';
 import 'driver_radar_painter.dart';
 
 const _metrics = [
@@ -20,27 +23,13 @@ class FeaturedDriverCard extends StatelessWidget {
       spacing: 10,
       children: [
         const ApexTitle('FEATURED DRIVER'),
-        Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9),
-              child: Image.asset(
-                'assets/images/moretti.jpg',
-                width: 72,
-                height: 82,
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -.45),
-                semanticLabel: 'Portrait of fictional APEX driver A. Moretti',
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'A. Moretti',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-          ],
+        DriverPhotoCard(
+          id: driverPreviews[0].id,
+          name: driverPreviews[0].name,
+          photo: driverPreviews[0].photo,
+          number: driverPreviews[0].number,
+          aspectRatio: 1.85,
+          onTap: () => context.push('/home/driver/moretti'),
         ),
         Text(
           'Sample season snapshot',

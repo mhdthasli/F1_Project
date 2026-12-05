@@ -18,6 +18,17 @@ void main() {
     expect(find.text('Sofia Costa'), findsOneWidget);
     expect(find.text('Kai Nakamura'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Sofia Costa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sofia Costa'));
+    await tester.pumpAndSettle();
+    expect(find.text('DRIVER PROFILE'), findsOneWidget);
+    expect(find.text('TROPHY CABINET'), findsOneWidget);
+    expect(find.text('RACE RESULTS'), findsOneWidget);
+    expect(find.text('Race win'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.ensureVisible(find.text('Open Garage'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open Garage'));
@@ -40,6 +51,15 @@ void main() {
       isFalse,
     );
 
+    await tester.tap(find.text('Cobalt'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CustomPaint>(model).painter!.shouldRepaint(initial),
+      isTrue,
+    );
+
+    expect(find.text('3D Driver'), findsNothing);
+
     await tester.tap(find.text('Blueprint'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Rear Wing'));
@@ -51,6 +71,16 @@ void main() {
     await tester.tap(find.text('Racing'));
     await tester.pumpAndSettle();
     expect(find.text('Italian Grand Prix'), findsOneWidget);
+    final map = find.byKey(const ValueKey('racing-circuit-map'));
+    final monza = tester.widget<CustomPaint>(map).painter!;
+    await tester.tap(find.text('Suzuka'));
+    await tester.pumpAndSettle();
+    expect(find.text('Japanese Grand Prix'), findsOneWidget);
+    expect(find.text('RACE WEEKEND'), findsOneWidget);
+    expect(
+      tester.widget<CustomPaint>(map).painter!.shouldRepaint(monza),
+      isTrue,
+    );
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();

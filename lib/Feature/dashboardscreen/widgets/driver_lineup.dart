@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../apputtil/widgets/apex_panel.dart';
+import 'package:go_router/go_router.dart';
 
-const _lineup = [
-  (name: 'Sofia Costa', photo: 'assets/images/costa.jpg'),
-  (name: 'Kai Nakamura', photo: 'assets/images/nakamura.jpg'),
-];
+import '../../drivers/widgets/driver_photo_card.dart';
+import '../../drivers/widgets/driver_preview_data.dart';
 
 class DriverLineup extends StatelessWidget {
   const DriverLineup({super.key});
@@ -15,34 +13,17 @@ class DriverLineup extends StatelessWidget {
       spacing: 12,
       runSpacing: 12,
       children: [
-        for (final driver in _lineup)
+        for (final driver in driverPreviews.skip(1))
           SizedBox(
             width: constraints.maxWidth < 280
                 ? constraints.maxWidth
                 : (constraints.maxWidth - 12) / 2,
-            child: ApexPanel(
-              padding: EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 1.15,
-                    child: Image.asset(
-                      driver.photo,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -.32),
-                      excludeFromSemantics: true,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      driver.name,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
+            child: DriverPhotoCard(
+              id: driver.id,
+              name: driver.name,
+              photo: driver.photo,
+              number: driver.number,
+              onTap: () => context.push('/home/driver/${driver.id}'),
             ),
           ),
       ],

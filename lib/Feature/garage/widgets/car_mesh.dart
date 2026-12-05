@@ -12,9 +12,12 @@ typedef CarFace = ({
 
 CarVertex carVertex(double x, double y, double z) => (x: x, y: y, z: z);
 
-List<CarFace> buildCarMesh() {
+List<CarFace> buildCarMesh(
+  Color livery, {
+  required double frontSpan,
+  required double rearRise,
+}) {
   const carbon = Color(0xFF414B55);
-  const red = Color(0xFFB5151C);
   const tire = Color(0xFF25282F);
   const rim = Color(0xFF8E98A1);
   final faces = <CarFace>[];
@@ -64,29 +67,44 @@ List<CarFace> buildCarMesh() {
     (x: -.45, width: .87, low: .11, high: .46),
     (x: .61, width: .78, low: .11, high: .45),
     (x: 1.67, width: .51, low: .14, high: .29),
-  ], red);
+  ], livery);
   hull([
     (x: -.49, width: .28, low: .64, high: .71),
     (x: .31, width: .28, low: .60, high: .69),
   ], const Color(0xFF0B0D10));
+
+  // Offset strips form the cockpit halo without filling the opening.
+  for (final side in [-1, 1]) {
+    const halo = Color(0xFF6F7A86);
+    face([
+      carVertex(-.63, .72, side * .08),
+      carVertex(-.28, .99, side * .32),
+      carVertex(.32, .95, side * .33),
+      carVertex(.56, .70, side * .26),
+      carVertex(.47, .70, side * .23),
+      carVertex(.27, .88, side * .28),
+      carVertex(-.27, .92, side * .26),
+      carVertex(-.55, .72, side * .06),
+    ], halo);
+  }
   hull(
     [
-      (x: -2.51, width: 1.08, low: .14, high: .22),
-      (x: -2.06, width: 1.06, low: .17, high: .30),
+      (x: -2.51, width: frontSpan, low: .14, high: .22),
+      (x: -2.06, width: frontSpan - .02, low: .17, high: .30),
     ],
-    red,
+    livery,
     GarageComponent.frontWing,
   );
   hull([
-    (x: 1.70, width: .20, low: .35, high: 1.00),
-    (x: 1.96, width: .20, low: .35, high: 1.00),
+    (x: 1.70, width: .20, low: .35, high: 1.00 + rearRise),
+    (x: 1.96, width: .20, low: .35, high: 1.00 + rearRise),
   ], carbon);
   hull(
     [
-      (x: 1.69, width: .93, low: .97, high: 1.05),
-      (x: 2.14, width: .93, low: 1.04, high: 1.17),
+      (x: 1.69, width: .93, low: .97 + rearRise, high: 1.05 + rearRise),
+      (x: 2.14, width: .93, low: 1.04 + rearRise, high: 1.17 + rearRise),
     ],
-    red,
+    livery,
     GarageComponent.rearWing,
   );
 

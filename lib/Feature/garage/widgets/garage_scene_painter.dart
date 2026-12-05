@@ -5,10 +5,18 @@ import '../../../apputtil/apex_theme.dart';
 import 'car_mesh.dart';
 import 'garage_parts.dart';
 
-class CarPainter extends CustomPainter {
-  CarPainter(this.yaw, this.pitch, this.zoom, this.component);
+class GarageScenePainter extends CustomPainter {
+  GarageScenePainter({
+    required this.yaw,
+    required this.pitch,
+    required this.zoom,
+    required this.mesh,
+    required this.highlight,
+    required this.component,
+  });
 
-  static final _mesh = buildCarMesh();
+  final List<CarFace> mesh;
+  final Color highlight;
   final double yaw;
   final double pitch;
   final double zoom;
@@ -19,6 +27,7 @@ class CarPainter extends CustomPainter {
     canvas.drawColor(ApexColors.background, BlendMode.src);
     final center = Offset(size.width / 2, size.height * .46);
     final scale = math.min(size.width / 5.55, size.height / 3.05) * zoom;
+    const focusHeight = .37;
     final sinYaw = math.sin(yaw);
     final cosYaw = math.cos(yaw);
     final sinPitch = math.sin(pitch);
@@ -27,8 +36,8 @@ class CarPainter extends CustomPainter {
     ({Offset position, double depth}) project(CarVertex point) {
       final x = point.x * cosYaw - point.z * sinYaw;
       final z = point.x * sinYaw + point.z * cosYaw;
-      final y = (point.y - .37) * cosPitch - z * sinPitch;
-      final depth = z * cosPitch + (point.y - .37) * sinPitch;
+      final y = (point.y - focusHeight) * cosPitch - z * sinPitch;
+      final depth = z * cosPitch + (point.y - focusHeight) * sinPitch;
       final perspective = 10 / (10 - depth);
       return (
         position: center + Offset(x, -y) * (scale * perspective),
@@ -54,7 +63,7 @@ class CarPainter extends CustomPainter {
       );
     }
 
-    final visible = _mesh.map((face) {
+    final visible = mesh.map((face) {
       final vertices = face.vertices.map(project).toList();
       final depth =
           vertices.fold(0.0, (sum, vertex) => sum + vertex.depth) /
@@ -70,9 +79,7 @@ class CarPainter extends CustomPainter {
     for (final item in visible) {
       final points = item.vertices.map((vertex) => vertex.position).toList();
       final path = Path()..addPolygon(points, true);
-      final color = item.face.part == component
-          ? ApexColors.accent
-          : item.face.color;
+      final color = item.face.part == component ? highlight : item.face.color;
       final horizontal = item.face.vertices.every(
         (vertex) => vertex.y == item.face.vertices.first.y,
       );
@@ -83,9 +90,11 @@ class CarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CarPainter oldDelegate) =>
+  bool shouldRepaint(covariant GarageScenePainter oldDelegate) =>
       yaw != oldDelegate.yaw ||
       pitch != oldDelegate.pitch ||
       zoom != oldDelegate.zoom ||
-      component != oldDelegate.component;
+      component != oldDelegate.component ||
+      mesh != oldDelegate.mesh ||
+      highlight != oldDelegate.highlight;
 }

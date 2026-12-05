@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../Feature/dashboardscreen/screen/dashboard_screen.dart';
-import '../Feature/dashboardscreen/widgets/grand_prix_card.dart';
+import '../Feature/drivers/screen/driver_detail_screen.dart';
+import '../Feature/drivers/widgets/driver_preview_data.dart';
 import '../Feature/garage/screen/garage_screen.dart';
 import '../Feature/loginscreen/screen/loginscreen.dart';
 import '../Feature/profile/screen/profile_screen.dart';
+import '../Feature/racing/screen/racing_screen.dart';
 import 'apex_theme.dart';
 import 'widgets/apex_panel.dart';
 import 'widgets/apex_shell.dart';
@@ -21,26 +23,45 @@ GoRouter createAppRouter(ValueChanged<BuildContext> onToggleTheme) => GoRouter(
         GoRoute(
           path: '/home',
           builder: (context, state) => const DashboardScreen(),
+          routes: [
+            GoRoute(
+              path: 'driver/:id',
+              redirect: (context, state) =>
+                  driverPreviews.any(
+                    (driver) => driver.id == state.pathParameters['id'],
+                  )
+                  ? null
+                  : '/home',
+              pageBuilder: (context, state) {
+                final index = driverPreviews.indexWhere(
+                  (driver) => driver.id == state.pathParameters['id'],
+                );
+                final reducedMotion = MediaQuery.disableAnimationsOf(context);
+                return CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  transitionDuration: reducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 350),
+                  reverseTransitionDuration: reducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  child: DriverDetailScreen(index: index),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) =>
+                          FadeTransition(
+                            opacity: animation.drive(
+                              CurveTween(curve: Curves.easeOutCubic),
+                            ),
+                            child: child,
+                          ),
+                );
+              },
+            ),
+          ],
         ),
         GoRoute(
           path: '/racing',
-          builder: (context, state) {
-            return SectionScreen(
-              title: 'RACING',
-              children: [
-                ApexPanel(
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.flag_outlined,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    title: const Text(previewRace),
-                    subtitle: Text('$previewCircuit · Sample race'),
-                  ),
-                ),
-              ],
-            );
-          },
+          builder: (context, state) => const RacingScreen(),
         ),
         GoRoute(
           path: '/explore',
